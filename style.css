@@ -1,0 +1,222 @@
+/* SHINTREE Gala · 27.12.2026 — тёмно-синий бархат, золото, хрусталь */
+:root {
+  --ink: #070A16;
+  --navy: #0E1430;
+  --navy-2: #151C3D;
+  --gold: #E9C77B;
+  --gold-hi: #FFF1C9;
+  --gold-deep: #B8873A;
+  --text: #E8DCC4;
+  --muted: #B9AE98;
+  --frame: clamp(12px, 3vw, 28px);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html, body { margin: 0; background: var(--ink); color: var(--text); font-family: 'Cormorant Garamond', Georgia, serif; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+/* Золотой текст с бегущим бликом */
+.gold-text {
+  background: linear-gradient(100deg, #B8873A 0%, #F3D48C 22%, #FFF3D0 32%, #E9C77B 42%, #B8873A 60%, #F5DC9A 80%, #C9973F 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sheen 7s ease-in-out infinite;
+}
+@keyframes sheen { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+
+/* ---------- Первый экран ---------- */
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 660px;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 45% at 50% 30%, rgba(58, 72, 140, .38), transparent 70%),
+    radial-gradient(120% 80% at 50% 50%, var(--navy) 0%, var(--ink) 75%);
+}
+.glow {
+  position: absolute; left: -20%; right: -20%; top: -10%; height: 70%;
+  background: radial-gradient(40% 50% at 50% 25%, rgba(255, 214, 150, .18), transparent 70%);
+  animation: breathe 7s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes breathe { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+
+.glitter { position: absolute; inset: -40px; will-change: transform; }
+.glitter span {
+  position: absolute; width: 2px; height: 2px; border-radius: 50%;
+  background: #FFE9B8; box-shadow: 0 0 6px #FFE3A3;
+  animation: tw 3s ease-in-out infinite;
+}
+@keyframes tw { 0%, 100% { opacity: .1; } 50% { opacity: .9; } }
+
+#scene {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: block; touch-action: pan-y; will-change: transform;
+}
+/* Плавный переход к следующему разделу: подвески и огни растворяются в фоне.
+   Слой над сценой (z 1), но под рамкой (2) и текстом (3) */
+.hero::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+  height: 32%;
+  background: linear-gradient(to bottom, rgba(7, 10, 22, 0) 0%, rgba(7, 10, 22, .55) 45%, var(--ink) 100%);
+  pointer-events: none;
+}
+#scene.pointer { cursor: pointer; }
+
+/* Двойная золотая рамка с ар-деко углами, как в приглашении */
+.frame {
+  position: absolute; inset: var(--frame); z-index: 2; pointer-events: none;
+  border: 1px solid rgba(233, 199, 123, .55);
+}
+.frame::before {
+  content: ''; position: absolute; inset: 6px;
+  border: 1px solid rgba(233, 199, 123, .25);
+}
+.frame i {
+  position: absolute; width: 14px; height: 14px;
+  border: 1px solid rgba(233, 199, 123, .7);
+  background: var(--ink);
+}
+.frame i:nth-child(1) { left: -7px; top: -7px; }
+.frame i:nth-child(2) { right: -7px; top: -7px; }
+.frame i:nth-child(3) { left: -7px; bottom: -7px; }
+.frame i:nth-child(4) { right: -7px; bottom: -7px; }
+
+.hero-in {
+  position: absolute; z-index: 3; left: 0; right: 0;
+  top: calc(var(--frame) + max(28px, env(safe-area-inset-top)));
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center; pointer-events: none;
+}
+.burst { width: clamp(150px, 40vw, 240px); color: var(--gold); opacity: .9; }
+h1 { margin: 6px 0 0; display: flex; flex-direction: column; align-items: center; font-weight: normal; }
+.brand {
+  font-family: Cinzel, 'Cormorant Garamond', serif; font-weight: 500;
+  font-size: clamp(28px, 8.6vw, 64px);
+  letter-spacing: .3em; padding-left: .3em;
+  line-height: 1.1;
+}
+.gala {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(104px, 31vw, 210px);
+  line-height: .95;
+  /* Запас под завитки: золотая заливка (background-clip) рисуется только внутри блока */
+  padding: .3em .35em .2em;
+  margin: -.14em -.35em -.2em;
+  filter: drop-shadow(0 0 22px rgba(240, 200, 120, .35));
+}
+.divider { display: flex; align-items: center; gap: 10px; width: clamp(200px, 60vw, 380px); margin-top: 2px; }
+.divider span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+.divider span:last-child { background: linear-gradient(90deg, var(--gold), transparent); }
+.divider i { width: 8px; height: 8px; rotate: 45deg; background: var(--gold); box-shadow: 0 0 10px rgba(255, 220, 150, .8); }
+.date {
+  margin: 12px 0 0;
+  font-size: clamp(24px, 6.6vw, 36px); font-weight: 500;
+  letter-spacing: .06em; color: #F4E6C8;
+}
+
+.hero-bottom {
+  position: absolute; z-index: 3; left: 0; right: 0;
+  bottom: calc(var(--frame) + max(26px, env(safe-area-inset-bottom)));
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 0 calc(var(--frame) + 18px);
+  pointer-events: none;
+}
+.hero-bottom > * { pointer-events: auto; }
+
+.hint {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(233, 199, 123, .45);
+  background: rgba(7, 10, 22, .45);
+  color: var(--gold);
+  font: 600 16px 'Cormorant Garamond', serif; letter-spacing: .03em;
+  cursor: pointer;
+  animation: glow 2.8s ease-in-out infinite;
+}
+.hint:hover { background: rgba(233, 199, 123, .12); }
+.hint-2d { display: none; }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(233, 199, 123, 0); } 50% { box-shadow: 0 0 22px 2px rgba(233, 199, 123, .25); } }
+
+.tabs { width: 100%; max-width: 340px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tabs a, .btn {
+  min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 20px; border-radius: 2px;
+  font: 600 13px Cinzel, serif; letter-spacing: .12em; text-transform: uppercase; text-decoration: none;
+  cursor: pointer;
+}
+.tabs a:first-child, .btn.gold { background: linear-gradient(90deg, #C9973F, #F3D48C 50%, #C9973F); color: var(--ink); border: 0; }
+.tabs a:last-child, .btn.ghost { border: 1px solid rgba(233, 199, 123, .6); color: var(--gold); background: rgba(7, 10, 22, .4); }
+.tabs a:hover, .btn:hover { filter: brightness(1.1); }
+
+/* ---------- Без 3D ---------- */
+.no-3d #scene { display: none; }
+.no-3d .hint-3d { display: none; }
+.no-3d .hint-2d { display: inline; }
+
+/* ---------- Разделы ---------- */
+.section { padding: 72px 20px; background: linear-gradient(var(--ink), var(--navy) 50%, var(--ink)); }
+.panel {
+  position: relative;
+  max-width: 560px; margin: 0 auto;
+  padding: 44px 24px 36px;
+  border: 1px solid rgba(233, 199, 123, .5);
+  outline: 1px solid rgba(233, 199, 123, .2); outline-offset: -8px;
+  text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+  background: radial-gradient(80% 60% at 50% 0%, rgba(58, 72, 140, .25), transparent 70%);
+}
+.crown { width: 44px; color: var(--gold); }
+.script { margin: 0; font-family: 'Great Vibes', cursive; font-weight: normal; font-size: clamp(44px, 12vw, 64px); line-height: 1.1; padding: 0 .1em; }
+.times { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 14px; }
+.times > div:not(.sep) { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 18px; line-height: 1.2; }
+.times .t { font-family: Cinzel, serif; font-size: 28px; color: var(--gold); letter-spacing: .06em; }
+.times .sep { width: 6px; height: 6px; margin-top: 16px; rotate: 45deg; background: var(--gold); }
+.place { margin: 0; font-size: 22px; line-height: 1.35; color: #F4E6C8; }
+.dress { margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: 20px; }
+.label { font-family: Cinzel, serif; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+.prize {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 18px;
+  border: 1px solid rgba(233, 199, 123, .55); border-radius: 40px;
+  color: var(--gold);
+}
+.prize p { margin: 0; font-size: 21px; line-height: 1.2; color: #F4E6C8; }
+.laurel { width: 24px; flex: none; }
+.laurel.flip { transform: scaleX(-1); }
+.soon { margin: 0; font-size: 20px; color: var(--muted); }
+.footer { padding: 40px 20px 64px; text-align: center; background: var(--ink); }
+
+/* ---------- Карточка роли ---------- */
+.card-wrap {
+  position: fixed; inset: 0; z-index: 10;
+  display: grid; place-items: center; padding: 24px;
+  background: rgba(4, 6, 14, .66);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.card {
+  width: 100%; max-width: 420px;
+  padding: 36px 26px 26px;
+  background: radial-gradient(90% 70% at 50% 0%, #1D2550, var(--navy) 70%);
+  border: 1px solid rgba(233, 199, 123, .7);
+  outline: 1px solid rgba(233, 199, 123, .3); outline-offset: -8px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .6);
+  display: flex; flex-direction: column; gap: 14px; text-align: center;
+  animation: pop .45s cubic-bezier(.2, 1.4, .4, 1);
+}
+@keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.eyebrow { margin: 0; font-family: Cinzel, serif; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
+.card h2 { margin: 0; font-family: 'Great Vibes', cursive; font-weight: normal; font-size: 46px; line-height: 1.1; color: var(--gold-hi); }
+.card p:not(.eyebrow) { margin: 0; font-size: 20px; line-height: 1.4; }
+.row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gold-text, .glow, .glitter span, .hint, .card { animation: none; }
+  html { scroll-behavior: auto; }
+}
