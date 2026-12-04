@@ -10,8 +10,8 @@
 <!-- ?v= — сброс кэша: на korshop.kg nginx отдаёт css/js с expires max -->
 <link rel="preload" href="fonts/GreatVibes-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css?v=3">
-<link rel="stylesheet" href="style.css?v=3">
-<script type="module" src="app.js?v=5"></script>
+<link rel="stylesheet" href="style.css?v=6">
+<script type="module" src="app.js?v=6"></script>
 <script type="module" src="photos.js?v=3"></script>
 </head>
 <body>
@@ -40,6 +40,10 @@
       <h1><span class="brand gold-text">SHINTREE</span><span class="gala gold-text">Gala</span></h1>
       <div class="divider" aria-hidden="true"><span></span><i></i><span></span></div>
       <p class="date">27 декабря 2026</p>
+      <button class="my-role" id="myRole" type="button" hidden>
+        <span class="label">Твоя роль в 2027</span>
+        <span class="name" id="myRoleName"></span>
+      </button>
     </div>
 
     <div class="hero-bottom">
@@ -105,10 +109,11 @@
   <div class="card">
     <p class="eyebrow">Твоя роль в 2027</p>
     <h2 id="roleTitle"></h2>
+    <div class="divider" aria-hidden="true"><span></span><i></i><span></span></div>
+    <p class="eyebrow">Пожелание на год</p>
     <p id="roleDesc"></p>
     <div class="row">
-      <button class="btn gold" id="nextRole" type="button">Другая роль</button>
-      <button class="btn ghost" id="closeCard" type="button">Закрыть</button>
+      <button class="btn gold" id="closeCard" type="button">Спасибо!</button>
     </div>
   </div>
 </div>

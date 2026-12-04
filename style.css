@@ -120,6 +120,22 @@ h1 { margin: 6px 0 0; display: flex; flex-direction: column; align-items: center
   letter-spacing: .06em; color: #F4E6C8;
 }
 
+/* Плашка с выпавшей ролью под датой */
+.my-role {
+  margin-top: 14px; pointer-events: auto;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 26px 6px;
+  border: 1px solid rgba(233, 199, 123, .6);
+  outline: 1px solid rgba(233, 199, 123, .22); outline-offset: -5px;
+  background: rgba(9, 13, 32, .9);
+  color: var(--gold); cursor: pointer;
+  animation: pop .6s cubic-bezier(.2, 1.4, .4, 1);
+}
+.my-role:hover { background: rgba(233, 199, 123, .1); }
+.my-role .label { font: 600 11px Cinzel, serif; letter-spacing: .22em; text-transform: uppercase; }
+.my-role .name { font: clamp(28px, 7.6vw, 38px) 'Great Vibes', cursive; line-height: 1.15; color: #F7E7BE; }
+.has-role #hintBtn { display: none; }
+
 .hero-bottom {
   position: absolute; z-index: 3; left: 0; right: 0;
   bottom: calc(var(--frame) + max(26px, env(safe-area-inset-bottom)));
@@ -250,9 +266,10 @@ h1 { margin: 6px 0 0; display: flex; flex-direction: column; align-items: center
 .eyebrow { margin: 0; font-family: Cinzel, serif; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
 .card h2 { margin: 0; font-family: 'Great Vibes', cursive; font-weight: normal; font-size: 46px; line-height: 1.1; color: var(--gold-hi); }
 .card p:not(.eyebrow) { margin: 0; font-size: 20px; line-height: 1.4; }
+.card .divider { width: 70%; margin: 2px auto 0; }
 .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .gold-text, .glow, .glitter span, .hint, .card, .gallery figure { animation: none; }
+  .gold-text, .glow, .glitter span, .hint, .card, .gallery figure, .my-role { animation: none; }
   html { scroll-behavior: auto; }
 }
