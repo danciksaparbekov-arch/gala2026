@@ -51,7 +51,9 @@ for (let i = 0; i < 30; i++) {
   const s = document.createElement('span');
   s.style.left = Math.random() * 100 + '%';
   s.style.top = Math.random() * 100 + '%';
-  s.style.animationDelay = (-Math.random() * 3).toFixed(2) + 's';
+  // Своя длительность и фаза у каждой искры — мерцают вразнобой
+  s.style.animationDuration = (2 + Math.random() * 4).toFixed(2) + 's';
+  s.style.animationDelay = (-Math.random() * 6).toFixed(2) + 's';
   glitter.appendChild(s);
 }
 
@@ -255,25 +257,51 @@ function initScene() {
     pendants = [];
   }
 
-  // Боке люстр: крупные размытые огни вдали и мелкая пыль ближе
-  function bokehLayer(count, spread, zMin, zMax, size, opacity, tex) {
+  // Слой точек; у каждой точки свой ритм мерцания (фаза и скорость),
+  // яркость — через цвет вершины (при аддитивном смешении это и есть прозрачность)
+  function pointsLayer(count, spread, zMin, zMax, size, tint, tex, blending) {
     const pos = new Float32Array(count * 3);
+    const col = new Float32Array(count * 3);
+    const phase = new Float32Array(count);
+    const speed = new Float32Array(count);
     for (let i = 0; i < count; i++) {
       pos[i * 3] = (Math.random() - 0.5) * spread;
       pos[i * 3 + 1] = (Math.random() - 0.5) * 10;
       pos[i * 3 + 2] = zMin + Math.random() * (zMax - zMin);
+      phase[i] = Math.random() * Math.PI * 2;
+      speed[i] = 0.4 + Math.random() * 1.4;
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const pts = new THREE.Points(geo, new THREE.PointsMaterial({
-      size, map: tex, transparent: true, opacity, depthWrite: false,
-      blending: THREE.AdditiveBlending, color: 0xffd9a0
+      size, map: tex, transparent: true, depthWrite: false,
+      blending, vertexColors: true
     }));
+    pts.userData = { phase, speed, tint: new THREE.Color(tint) };
     scene.add(pts);
     return pts;
   }
-  const bokehFar = bokehLayer(46, 26, -14, -6, 1.1, 0.35, softSprite('rgba(255,225,170,.9)', 'rgba(255,190,110,.35)'));
-  const dust = bokehLayer(160, 12, -3, 3, 0.07, 0.9, softSprite('rgba(255,245,215,1)', 'rgba(233,199,123,.5)'));
+  // Мерцание: каждая точка разгорается и гаснет независимо
+  function twinkle(pts, t, minB, maxB, sharp) {
+    const { phase, speed, tint } = pts.userData;
+    const c = pts.geometry.attributes.color.array;
+    for (let i = 0; i < phase.length; i++) {
+      const s = (Math.sin(t * speed[i] + phase[i]) + 1) / 2;
+      const b = minB + (maxB - minB) * Math.pow(s, sharp);
+      c[i * 3] = tint.r * b;
+      c[i * 3 + 1] = tint.g * b;
+      c[i * 3 + 2] = tint.b * b;
+    }
+    pts.geometry.attributes.color.needsUpdate = true;
+  }
+  const isWide = innerWidth > innerHeight;
+  // Боке люстр вдали, золотые искры ближе, снег — по всей глубине
+  const bokehFar = pointsLayer(46, 26, -14, -6, 1.1, 0xffd9a0, softSprite('rgba(255,225,170,.9)', 'rgba(255,190,110,.35)'), THREE.AdditiveBlending);
+  const dust = pointsLayer(160, 12, -3, 3, 0.08, 0xffe9bf, softSprite('rgba(255,245,215,1)', 'rgba(233,199,123,.5)'), THREE.AdditiveBlending);
+  const snow = pointsLayer(isWide ? 260 : 140, 16, -5, 4, 0.14, 0xffffff, softSprite('rgba(255,255,255,1)', 'rgba(235,242,255,.55)'), THREE.AdditiveBlending);
+  const snowFall = new Float32Array(snow.userData.speed.length);
+  for (let i = 0; i < snowFall.length; i++) snowFall[i] = 0.22 + Math.random() * 0.35;
 
   // Раскладка: телефон — «бахрома люстры» между датой и кнопками, ПК — по бокам от надписи
   function layout() {
@@ -418,15 +446,23 @@ function initScene() {
       }
     }
 
-    // Пыль медленно оседает
-    const p = dust.geometry.attributes.position.array;
-    for (let i = 0; i < p.length; i += 3) {
-      p[i + 1] -= (0.08 + (i % 7) * 0.02) * dt;
-      p[i] += Math.sin(t * 0.4 + i) * 0.0015;
-      if (p[i + 1] < -5) p[i + 1] = 5;
+    // Искры и огни мерцают вразнобой
+    twinkle(bokehFar, t, 0.05, 0.45, 2);
+    twinkle(dust, t, 0, 1, 4);
+
+    // Снег: медленно падает и покачивается, у каждой снежинки своя скорость
+    const sp = snow.geometry.attributes.position.array;
+    const ph = snow.userData.phase;
+    for (let i = 0, j = 0; j < snowFall.length; i += 3, j++) {
+      sp[i + 1] -= snowFall[j] * dt * (reduceMotion ? 0.3 : 1);
+      sp[i] += Math.sin(t * 0.7 + ph[j]) * 0.12 * dt;
+      if (sp[i + 1] < -5.5) {
+        sp[i + 1] = 5.5;
+        sp[i] = (Math.random() - 0.5) * 16;
+      }
     }
-    dust.geometry.attributes.position.needsUpdate = true;
-    bokehFar.material.opacity = 0.3 + Math.sin(t * 0.6) * 0.06;
+    snow.geometry.attributes.position.needsUpdate = true;
+    twinkle(snow, t * 0.3, 0.4, 0.9, 1);
 
     renderer.render(scene, camera);
   });
