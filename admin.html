@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src https://gala-photos.danislam2003.workers.dev; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Модерация · фотостена</title>
+<link rel="stylesheet" href="fonts.css?v=3">
+<link rel="stylesheet" href="admin.css?v=3">
+<script type="module" src="admin.js?v=3"></script>
+</head>
+<body>
+<main>
+  <h1>Модерация фотостены</h1>
+
+  <form id="login" class="box" autocomplete="off">
+    <label for="key">Ключ модератора</label>
+    <input id="key" type="password" autocomplete="off" required>
+    <button type="submit">Войти</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </form>
+
+  <section id="panel" hidden>
+    <div class="box settings">
+      <label class="sw"><input type="checkbox" id="optManual"> Сначала проверка (фото не идут на стену без одобрения)</label>
+      <label class="sw"><input type="checkbox" id="optUploads"> Приём фото открыт</label>
+      <button type="button" id="logout" class="ghost">Выйти</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" data-f="pending" role="tab">На проверке <b id="nPending">0</b></button>
+      <button type="button" data-f="live" role="tab">На стене <b id="nLive">0</b></button>
+      <button type="button" data-f="hidden" role="tab">Скрытые <b id="nHidden">0</b></button>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+</body>
+</html>

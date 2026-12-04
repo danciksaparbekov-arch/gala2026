@@ -1,0 +1,29 @@
+/* Страница модерации: простая и удобная с телефона */
+:root { --ink: #070A16; --navy: #0E1430; --gold: #E9C77B; --cream: #F4E6C8; --muted: #B9AE98; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--navy); color: var(--cream); font: 500 18px 'Cormorant Garamond', serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 20px 14px 60px; display: flex; flex-direction: column; gap: 16px; }
+h1 { margin: 0; font: 600 20px Cinzel, serif; letter-spacing: .08em; color: var(--gold); }
+.box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px; border: 1px solid rgba(233, 199, 123, .4); background: rgba(7, 10, 22, .4); }
+#login { flex-direction: column; align-items: stretch; max-width: 360px; }
+input[type=password] { min-height: 44px; padding: 0 12px; font: inherit; color: var(--cream); background: var(--ink); border: 1px solid rgba(233, 199, 123, .5); }
+button { min-height: 40px; padding: 0 14px; font: 600 13px Cinzel, serif; letter-spacing: .06em; color: var(--ink); background: var(--gold); border: 0; cursor: pointer; }
+button.ghost { color: var(--gold); background: transparent; border: 1px solid rgba(233, 199, 123, .6); }
+button:disabled { opacity: .5; cursor: default; }
+.err { margin: 0; min-height: 1.2em; color: #F0A28C; }
+.sw { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.sw input { width: 20px; height: 20px; accent-color: #C9973F; }
+.settings button { margin-left: auto; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { color: var(--gold); background: transparent; border: 1px solid rgba(233, 199, 123, .4); }
+.tabs button[aria-selected=true] { color: var(--ink); background: var(--gold); }
+.msg { margin: 0; min-height: 1.2em; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.item { display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 1px solid rgba(233, 199, 123, .3); background: rgba(7, 10, 22, .5); }
+.item .pic { aspect-ratio: 3 / 4; background: #050712; display: grid; place-items: center; overflow: hidden; }
+.item img { width: 100%; height: 100%; object-fit: contain; }
+.item .name { min-height: 1.2em; font-size: 16px; overflow-wrap: anywhere; }
+.item .meta { font-size: 14px; color: var(--muted); }
+.item .acts { display: flex; gap: 6px; }
+.item .acts button { flex: 1; }

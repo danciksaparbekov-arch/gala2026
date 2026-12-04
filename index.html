@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://gala-photos.danislam2003.workers.dev; connect-src 'self' https://gala-photos.danislam2003.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#070A16">
 <title>SHINTREE Gala · 27 декабря 2026</title>
 <!-- ?v= — сброс кэша: на korshop.kg nginx отдаёт css/js с expires max -->
 <link rel="preload" href="fonts/GreatVibes-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts.css?v=2">
-<link rel="stylesheet" href="style.css?v=2">
-<script type="module" src="app.js?v=2"></script>
+<link rel="stylesheet" href="fonts.css?v=3">
+<link rel="stylesheet" href="style.css?v=3">
+<script type="module" src="app.js?v=3"></script>
+<script type="module" src="photos.js?v=3"></script>
 </head>
 <body>
 <main>
@@ -76,7 +77,22 @@
   <section class="section" id="photos">
     <div class="panel">
       <h2 class="script gold-text">Фотостена</h2>
-      <p class="soon">Скоро здесь появятся ваши образы вечера.</p>
+      <p class="lead">Делитесь образами вечера — фото сразу появится на большом экране.</p>
+      <form class="upload" id="upForm" novalidate>
+        <label class="btn gold pick">
+          <input type="file" id="upFile" accept="image/*" hidden>
+          Выбрать фото
+        </label>
+        <div class="up-preview" id="upPreview" hidden>
+          <canvas id="upCanvas" aria-label="Предпросмотр фото"></canvas>
+          <label class="check"><input type="checkbox" id="upFrame" checked> Золотая рамка Gala</label>
+          <input class="field" type="text" id="upName" maxlength="40" placeholder="Подпись (необязательно)" autocomplete="off">
+          <button class="btn gold" id="upSend" type="submit" disabled>Отправить на стену</button>
+        </div>
+        <p class="up-status" id="upStatus" role="status" aria-live="polite"></p>
+      </form>
+      <div class="gallery" id="gallery"></div>
+      <button class="btn ghost more" id="moreBtn" type="button" hidden>Показать ещё</button>
     </div>
   </section>
 
@@ -95,6 +111,14 @@
       <button class="btn ghost" id="closeCard" type="button">Закрыть</button>
     </div>
   </div>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фото" hidden>
+  <figure>
+    <img id="lbImg" alt="">
+    <figcaption id="lbCap"></figcaption>
+  </figure>
+  <button class="btn ghost" id="lbClose" type="button">Закрыть</button>
 </div>
 </body>
 </html>

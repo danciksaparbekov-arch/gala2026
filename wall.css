@@ -1,0 +1,51 @@
+/* Фотостена для проектора: тёмный бархат, золото, крупное фото по центру */
+:root { --ink: #070A16; --navy: #0E1430; --gold: #E9C77B; --cream: #F4E6C8; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: radial-gradient(90% 80% at 50% 40%, #18204A, var(--navy) 55%, var(--ink)); color: var(--cream); font-family: 'Cormorant Garamond', serif; }
+body.idle { cursor: none; }
+
+.stage { position: fixed; inset: 0; display: grid; place-items: center; }
+.slide {
+  position: absolute; inset: 12vh 19vw 8vh 7vw;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vh;
+  opacity: 0; transition: opacity 1.4s ease;
+}
+.slide.on { opacity: 1; }
+.slide img {
+  max-width: 100%; max-height: calc(100% - 6vh); object-fit: contain;
+  border: 2px solid rgba(233, 199, 123, .55);
+  box-shadow: 0 3vh 8vh rgba(0, 0, 0, .65), 0 0 0 1vh rgba(7, 10, 22, .4);
+}
+.slide.on img { animation: drift 9s ease-out both; }
+@keyframes drift { from { transform: scale(1.035); } to { transform: scale(1); } }
+.cap { margin: 0; min-height: 4vh; font-size: 3.6vh; font-style: italic; text-align: center; color: var(--cream); text-shadow: 0 2px 10px rgba(0, 0, 0, .7); }
+
+.empty { display: flex; flex-direction: column; align-items: center; gap: 1vh; margin-right: 12vw; font-size: 4vh; color: var(--cream); }
+.empty .gala { margin: 0; font: 18vh 'Great Vibes', cursive; color: var(--gold); line-height: 1; }
+.empty p { margin: 0; }
+
+/* Рамка ар-деко по краю экрана */
+.frame { position: fixed; inset: 2vh; border: 1px solid rgba(233, 199, 123, .55); outline: 1px solid rgba(233, 199, 123, .22); outline-offset: -1vh; pointer-events: none; }
+.frame i { position: absolute; width: 1.6vh; height: 1.6vh; background: var(--gold); rotate: 45deg; }
+.frame i:nth-child(1) { left: -.8vh; top: -.8vh; }
+.frame i:nth-child(2) { right: -.8vh; top: -.8vh; }
+.frame i:nth-child(3) { left: -.8vh; bottom: -.8vh; }
+.frame i:nth-child(4) { right: -.8vh; bottom: -.8vh; }
+
+.brand { position: fixed; left: 5vh; top: 4.5vh; display: flex; align-items: baseline; gap: 1.2vh; color: var(--gold); }
+.b1 { font: 500 2.2vh Cinzel, serif; letter-spacing: .3em; }
+.b2 { font: 5vh 'Great Vibes', cursive; }
+
+.qr {
+  position: fixed; right: 4.5vh; bottom: 5vh; width: min(15vw, 26vh);
+  display: flex; flex-direction: column; align-items: center; gap: 1.2vh;
+  padding: 1.6vh; background: rgba(7, 10, 22, .55); border: 1px solid rgba(233, 199, 123, .55);
+}
+.qr img { display: block; width: 100%; height: auto; }
+.qr p { margin: 0; font: 600 1.7vh Cinzel, serif; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); text-align: center; }
+
+.tip { position: fixed; left: 50%; bottom: 2.6vh; translate: -50% 0; margin: 0; font-size: 2vh; color: rgba(244, 230, 200, .6); transition: opacity .6s; }
+.tip.off { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) { .slide.on img { animation: none; } }

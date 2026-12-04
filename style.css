@@ -191,6 +191,42 @@ h1 { margin: 6px 0 0; display: flex; flex-direction: column; align-items: center
 .laurel { width: 24px; flex: none; }
 .laurel.flip { transform: scaleX(-1); }
 .soon { margin: 0; font-size: 20px; color: var(--muted); }
+
+/* ---------- Фотостена ---------- */
+#photos .panel { max-width: 920px; }
+.lead { margin: 0; max-width: 440px; font-size: 20px; line-height: 1.35; color: #F4E6C8; }
+.upload { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.pick:focus-within { outline: 2px solid var(--gold); outline-offset: 3px; }
+.up-preview { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.up-preview canvas { max-width: 100%; max-height: 60vh; border: 1px solid rgba(233, 199, 123, .4); box-shadow: 0 14px 40px rgba(0, 0, 0, .5); }
+.check { display: flex; align-items: center; gap: 8px; font-size: 18px; cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: #C9973F; }
+.field {
+  width: 100%; min-height: 44px; padding: 0 14px;
+  font: 500 18px 'Cormorant Garamond', serif; color: #F4E6C8;
+  background: rgba(7, 10, 22, .55); border: 1px solid rgba(233, 199, 123, .45); border-radius: 2px;
+}
+.field::placeholder { color: rgba(244, 230, 200, .45); }
+.field:focus { outline: none; border-color: var(--gold); }
+.btn:disabled { opacity: .45; cursor: default; filter: none; }
+.up-status { margin: 0; min-height: 1.3em; font-size: 18px; color: var(--muted); }
+.up-status[data-kind="ok"] { color: var(--gold); }
+.up-status[data-kind="error"] { color: #F0A28C; }
+.gallery { width: 100%; columns: 3 200px; column-gap: 10px; }
+.gallery:empty { display: none; }
+.gallery figure { margin: 0 0 10px; break-inside: avoid; animation: fadein .6s ease; }
+.gallery .ph { display: block; width: 100%; padding: 0; border: 1px solid rgba(233, 199, 123, .3); background: rgba(7, 10, 22, .5); cursor: zoom-in; }
+.gallery img { display: block; width: 100%; height: auto; }
+.gallery figcaption { padding: 4px 2px 0; font-size: 16px; color: var(--muted); overflow-wrap: anywhere; }
+@keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.lightbox {
+  position: fixed; inset: 0; z-index: 11;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px;
+  background: rgba(4, 6, 14, .9);
+}
+.lightbox figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; }
+.lightbox img { max-width: 100%; max-height: calc(100vh - 140px); object-fit: contain; border: 1px solid rgba(233, 199, 123, .5); }
+.lightbox figcaption { font-size: 20px; color: #F4E6C8; overflow-wrap: anywhere; text-align: center; }
 .footer { padding: 40px 20px 64px; text-align: center; background: var(--ink); }
 
 /* ---------- Карточка роли ---------- */
@@ -217,6 +253,6 @@ h1 { margin: 6px 0 0; display: flex; flex-direction: column; align-items: center
 .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .gold-text, .glow, .glitter span, .hint, .card { animation: none; }
+  .gold-text, .glow, .glitter span, .hint, .card, .gallery figure { animation: none; }
   html { scroll-behavior: auto; }
 }
