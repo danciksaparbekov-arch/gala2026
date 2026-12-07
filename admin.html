@@ -8,8 +8,8 @@
 <meta name="referrer" content="no-referrer">
 <title>Модерация · фотостена</title>
 <link rel="stylesheet" href="fonts.css?v=3">
-<link rel="stylesheet" href="admin.css?v=3">
-<script type="module" src="admin.js?v=3"></script>
+<link rel="stylesheet" href="admin.css?v=4">
+<script type="module" src="admin.js?v=4"></script>
 </head>
 <body>
 <main>
@@ -23,15 +23,23 @@
   </form>
 
   <section id="panel" hidden>
+    <div class="box stage">
+      <div class="stage-now">Экран сцены: <b id="stageNow">—</b></div>
+      <button type="button" data-stage="run">Старт</button>
+      <button type="button" data-stage="final" class="final">Финал</button>
+      <button type="button" data-stage="idle" class="ghost">Сброс</button>
+    </div>
     <div class="box settings">
       <label class="sw"><input type="checkbox" id="optManual"> Сначала проверка (фото не идут на стену без одобрения)</label>
       <label class="sw"><input type="checkbox" id="optUploads"> Приём фото открыт</label>
+      <label class="sw"><input type="checkbox" id="optWishes"> Приём фраз 2027 открыт</label>
       <button type="button" id="logout" class="ghost">Выйти</button>
     </div>
     <div class="tabs" role="tablist">
       <button type="button" data-f="pending" role="tab">На проверке <b id="nPending">0</b></button>
       <button type="button" data-f="live" role="tab">На стене <b id="nLive">0</b></button>
       <button type="button" data-f="hidden" role="tab">Скрытые <b id="nHidden">0</b></button>
+      <button type="button" data-f="wishes" role="tab">Фразы 2027 <b id="nWishes">0</b></button>
     </div>
     <p class="msg" id="msg" role="status"></p>
     <div class="grid" id="grid"></div>

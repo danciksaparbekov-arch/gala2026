@@ -208,6 +208,9 @@ h1 { margin: 6px 0 0; display: flex; flex-direction: column; align-items: center
 .laurel.flip { transform: scaleX(-1); }
 .soon { margin: 0; font-size: 20px; color: var(--muted); }
 
+/* ---------- Чего ждёшь от 2027 ---------- */
+.wish-form { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
 /* ---------- Фотостена ---------- */
 #photos .panel { max-width: 920px; }
 .lead { margin: 0; max-width: 440px; font-size: 20px; line-height: 1.35; color: #F4E6C8; }

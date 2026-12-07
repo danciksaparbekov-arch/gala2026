@@ -6,6 +6,8 @@ const $ = (id) => document.getElementById(id);
 const KEY = 'galaAdminKey';
 let key = sessionStorage.getItem(KEY) || '';
 let photos = [];
+let wishes = [];
+let stage = { state: 'idle', t: 0 };
 let filter = null;
 let sig = '';
 const blobs = new Map(); // id -> blob URL
@@ -47,17 +49,26 @@ $('logout').addEventListener('click', () => {
 
 // ---------- Данные ----------
 async function load() {
-  const data = await (await api('/api/admin/list')).json();
+  const [data, wd, sd] = await Promise.all([
+    api('/api/admin/list').then((r) => r.json()),
+    api('/api/admin/wishes').then((r) => r.json()),
+    fetch(API + '/api/stage', { cache: 'no-store' }).then((r) => r.json()).catch(() => stage)
+  ]);
   photos = data.photos;
+  wishes = wd.wishes;
+  stage = sd;
+  showStage();
   $('optManual').checked = data.settings.mode === 'manual';
   $('optUploads').checked = data.settings.uploads === 'on';
+  $('optWishes').checked = data.settings.wishes !== 'off';
+  $('nWishes').textContent = wishes.filter((w) => w.status === 'live').length;
   const n = { pending: 0, live: 0, hidden: 0 };
   for (const p of photos) n[p.status]++;
   $('nPending').textContent = n.pending;
   $('nLive').textContent = n.live;
   $('nHidden').textContent = n.hidden;
   if (!filter) filter = n.pending ? 'pending' : 'live';
-  const s = photos.map((p) => p.id + p.status).join() + filter;
+  const s = photos.map((p) => p.id + p.status).join() + wishes.map((w) => w.id + w.status).join() + filter;
   if (s !== sig) {
     sig = s;
     draw();
@@ -112,6 +123,8 @@ function draw() {
   }
   const grid = $('grid');
   grid.textContent = '';
+  grid.className = filter === 'wishes' ? 'wishes' : 'grid';
+  if (filter === 'wishes') return drawWishes(grid);
   const list = photos.filter((p) => p.status === filter);
   say(list.length ? '' : 'Здесь пусто.');
   for (const p of list) {
@@ -144,6 +157,59 @@ function draw() {
     grid.appendChild(item);
     io.observe(img);
   }
+}
+
+// ---------- Фразы 2027 ----------
+function drawWishes(grid) {
+  say(wishes.length ? '' : 'Фраз пока нет.');
+  for (const w of wishes) {
+    const row = document.createElement('div');
+    row.className = 'wish' + (w.status === 'hidden' ? ' hidden' : '');
+    const text = document.createElement('div');
+    text.className = 'text';
+    text.textContent = w.text;
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = new Date(w.created).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const b = document.createElement('button');
+    b.type = 'button';
+    const next = w.status === 'live' ? 'hidden' : 'live';
+    b.textContent = next === 'hidden' ? 'Скрыть' : 'Вернуть';
+    if (next === 'hidden') b.className = 'ghost';
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      try {
+        await api('/api/admin/wish-status', { id: w.id, status: next });
+        await refresh();
+      } catch (e) {
+        say('Не получилось, попробуйте ещё раз.');
+        b.disabled = false;
+      }
+    });
+    row.append(text, meta, b);
+    grid.appendChild(row);
+  }
+}
+
+// ---------- Пульт экрана сцены ----------
+const STAGE_NAMES = { idle: 'ожидание', run: 'идёт «Deploying…»', final: 'финал' };
+function showStage() {
+  $('stageNow').textContent = STAGE_NAMES[stage.state] || stage.state;
+}
+for (const b of document.querySelectorAll('[data-stage]')) {
+  b.addEventListener('click', async () => {
+    const state = b.dataset.stage;
+    if (state === 'idle' && !confirm('Сбросить экран сцены в ожидание?')) return;
+    b.disabled = true;
+    try {
+      stage = await (await api('/api/admin/stage', { state })).json();
+      showStage();
+    } catch (e) {
+      say('Команда не дошла — нажмите ещё раз.');
+    } finally {
+      b.disabled = false;
+    }
+  });
 }
 
 async function setStatus(p, status, acts) {
@@ -179,6 +245,7 @@ async function saveSettings(body, input) {
 }
 $('optManual').addEventListener('change', (e) => saveSettings({ mode: e.target.checked ? 'manual' : 'auto' }, e.target));
 $('optUploads').addEventListener('change', (e) => saveSettings({ uploads: e.target.checked ? 'on' : 'off' }, e.target));
+$('optWishes').addEventListener('change', (e) => saveSettings({ wishes: e.target.checked ? 'on' : 'off' }, e.target));
 
 let timer = null;
 function start() {

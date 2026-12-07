@@ -10,9 +10,10 @@
 <!-- ?v= — сброс кэша: на korshop.kg nginx отдаёт css/js с expires max -->
 <link rel="preload" href="fonts/GreatVibes-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css?v=3">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <script type="module" src="app.js?v=6"></script>
 <script type="module" src="photos.js?v=3"></script>
+<script type="module" src="wishes.js?v=1"></script>
 </head>
 <body>
 <main>
@@ -75,6 +76,18 @@
         <p>Приз за лучший<br>образ вечера</p>
         <svg class="laurel flip" viewBox="0 0 40 64" aria-hidden="true"><g fill="currentColor"><path d="M30 62 C12 52 8 30 18 4" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="13" cy="46" rx="7" ry="3" transform="rotate(-35 13 46)"/><ellipse cx="10" cy="34" rx="7" ry="3" transform="rotate(-60 10 34)"/><ellipse cx="11" cy="22" rx="7" ry="3" transform="rotate(-80 11 22)"/><ellipse cx="22" cy="50" rx="7" ry="3" transform="rotate(20 22 50)"/><ellipse cx="19" cy="38" rx="7" ry="3" transform="rotate(10 19 38)"/><ellipse cx="19" cy="26" rx="7" ry="3" transform="rotate(-5 19 26)"/><ellipse cx="18" cy="12" rx="6" ry="2.6" transform="rotate(-30 18 12)"/></g></svg>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="wish">
+    <div class="panel">
+      <h2 class="script gold-text">Чего ждёшь от 2027?</h2>
+      <p class="lead">Одно слово или короткая фраза — анонимно. Все ответы соберём вместе и увидим на празднике.</p>
+      <form class="wish-form" id="wishForm" novalidate>
+        <input class="field" type="text" id="wishText" maxlength="60" placeholder="Например: отпуск на море" autocomplete="off" aria-label="Чего ждёшь от 2027">
+        <button class="btn gold" id="wishSend" type="submit">Отправить</button>
+        <p class="up-status" id="wishStatus" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 
