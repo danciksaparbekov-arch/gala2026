@@ -88,7 +88,7 @@ async function load() {
   $('optManual').checked = data.settings.mode === 'manual';
   $('optUploads').checked = data.settings.uploads === 'on';
   $('optWishes').checked = data.settings.wishes !== 'off';
-  $('nWishes').textContent = wishes.filter((w) => w.status === 'live').length;
+  $('nWishes').textContent = wishes.filter((w) => w.status === 'live' && w.src !== 'org').length;
   const n = { pending: 0, live: 0, hidden: 0 };
   for (const p of photos) n[p.status]++;
   $('nPending').textContent = n.pending;
@@ -188,9 +188,97 @@ function draw() {
 }
 
 // ---------- Фразы 2027 ----------
+// Готовые варианты для «Фраз от организаторов» (те же, что в демо экрана номера)
+const ORG_SUGGEST = ['Отпуск на Иссык-Куле', 'Премию 💰', 'Повышение зарплаты', 'Новый iPhone', 'Меньше созвонов',
+  'Чтобы склад не терял коробки', 'Сдать на права', 'Выйти замуж 💍', 'Похудеть к лету', 'Свою квартиру',
+  'Поездку в Дубай', 'Больше выходных', 'Здоровья маме', 'Выучить английский', 'Закрыть план к 20-му',
+  'Тишины в чатах по ночам', 'Новых клиентов', 'Чтобы 1С не зависала', 'Котика 🐱', 'Кофемашину в офис',
+  'Корпоратив летом', 'Мира и добра', 'Новую машину 🚗', 'Путешествие в Японию', 'Сбычи мечт',
+  'Спокойствия', 'Закончить ремонт', 'Курьеров без опозданий', 'Много смеха', 'Любви ❤️',
+  'Стабильности', 'Горы по выходным ⛰️', 'Наконец-то выспаться', 'Team spirit', 'Рост продаж x2',
+  'Отпуск на море', 'Здоровья близким', 'Путешествий', 'Меньше отчётов', 'Повышения', 'Мира и тепла',
+  'Своё жильё', 'Удачи', 'Чудес', 'Новых друзей'];
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+async function addOrg(text, btn) {
+  if (btn) btn.disabled = true;
+  try {
+    await api('/api/admin/org-wish', { text });
+    sig = '';
+    await refresh();
+  } catch (e) {
+    say('Не получилось добавить фразу (от 2 до 60 символов).');
+    if (btn) btn.disabled = false;
+  }
+}
+
+function drawOrg(grid) {
+  const org = wishes.filter((w) => w.src === 'org');
+  const box = el('div', 'org');
+  box.dataset.need = 'host';
+  box.appendChild(el('h3', '', 'Фразы от организаторов — ' + org.length));
+  box.appendChild(el('p', 'hint', 'Покажутся на экране номера вместе с фразами сотрудников. Нажмите на готовый вариант или впишите свою.'));
+  const form = el('form', 'org-add');
+  const inp = el('input');
+  inp.type = 'text';
+  inp.maxLength = 60;
+  inp.placeholder = 'Своя фраза, например: Отпуск всем отделом';
+  inp.setAttribute('aria-label', 'Своя фраза');
+  const add = el('button', '', 'Добавить');
+  add.type = 'submit';
+  form.append(inp, add);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (inp.value.trim()) addOrg(inp.value.trim(), add);
+  });
+  box.appendChild(form);
+  for (const w of org) {
+    const row = el('div', 'wish');
+    const b = el('button', 'ghost', 'Убрать');
+    b.type = 'button';
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      try {
+        await api('/api/admin/org-wish/delete', { id: w.id });
+        sig = '';
+        await refresh();
+      } catch (e) {
+        say('Не получилось убрать, попробуйте ещё раз.');
+        b.disabled = false;
+      }
+    });
+    row.append(el('div', 'text', w.text), b);
+    box.appendChild(row);
+  }
+  const have = new Set(org.map((w) => w.text.toLowerCase()));
+  const rest = ORG_SUGGEST.filter((t) => !have.has(t.toLowerCase()));
+  if (rest.length) {
+    box.appendChild(el('p', 'hint', 'Готовые варианты — нажмите, чтобы добавить:'));
+    const chips = el('div', 'chips');
+    for (const t of rest) {
+      const c = el('button', 'chip', '+ ' + t);
+      c.type = 'button';
+      c.addEventListener('click', () => addOrg(t, c));
+      chips.appendChild(c);
+    }
+    box.appendChild(chips);
+  }
+  grid.appendChild(box);
+}
+
 function drawWishes(grid) {
-  say(wishes.length ? '' : 'Фраз пока нет.');
-  for (const w of wishes) {
+  drawOrg(grid);
+  const guests = wishes.filter((w) => w.src !== 'org');
+  grid.appendChild(el('h3', '', 'Фразы сотрудников — ' + guests.filter((w) => w.status === 'live').length));
+  say('');
+  if (!guests.length) grid.appendChild(el('p', 'hint', 'Сотрудники пока ничего не написали.'));
+  for (const w of guests) {
     const row = document.createElement('div');
     row.className = 'wish' + (w.status === 'hidden' ? ' hidden' : '');
     const text = document.createElement('div');
