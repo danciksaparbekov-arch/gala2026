@@ -1,6 +1,7 @@
 // Фотостена на сайте: загрузка фото гостем и галерея опубликованных
 import { API, UPLOAD_ERRORS } from './config.js?v=3';
 import { loadImage, render, toJpeg } from './frame.js?v=3';
+import { GUEST } from './guest.js?v=1';
 
 const $ = (id) => document.getElementById(id);
 const form = $('upForm');
@@ -80,6 +81,7 @@ form.addEventListener('submit', async (e) => {
       body: blob,
       headers: {
         'Content-Type': 'image/jpeg',
+        'X-Guest': GUEST,
         'X-Name': encodeURIComponent(nameIn.value.trim().slice(0, 40)),
         'X-W': String(size.w),
         'X-H': String(size.h)
@@ -87,6 +89,7 @@ form.addEventListener('submit', async (e) => {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'network');
+    if (data.id) mine.add(data.id);
     say(data.status === 'pending'
       ? 'Спасибо! Фото появится на стене после проверки.'
       : 'Готово! Ваше фото уже на стене.', 'ok');
@@ -104,6 +107,48 @@ form.addEventListener('submit', async (e) => {
 
 // ---------- Галерея ----------
 const shown = new Map(); // id -> элемент
+const mine = new Set();  // мои фото (загружены с этого устройства) — их можно удалить
+
+async function loadMine() {
+  try {
+    const res = await fetch(API + '/api/my-photos', { cache: 'no-store', headers: { 'X-Guest': GUEST } });
+    const d = await res.json();
+    for (const p of d.photos || []) mine.add(p.id);
+    for (const [id, el] of shown) markMine(id, el);
+  } catch (e) {
+    // нет связи — кнопки появятся позже
+  }
+}
+
+function markMine(id, fig) {
+  if (!mine.has(id) || fig.querySelector('.del')) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'del';
+  b.textContent = 'Удалить моё фото';
+  b.addEventListener('click', () => deletePhoto(id, fig, b));
+  fig.appendChild(b);
+}
+
+async function deletePhoto(id, fig, b) {
+  if (!confirm('Удалить это фото со стены?')) return;
+  b.disabled = true;
+  try {
+    const res = await fetch(API + '/api/photo/delete', {
+      method: 'POST',
+      headers: { 'X-Guest': GUEST, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id })
+    });
+    if (!res.ok && res.status !== 404) throw new Error('network');
+    fig.remove();
+    shown.delete(id);
+    mine.delete(id);
+    say('Фото удалено со стены.', 'ok');
+  } catch (e) {
+    b.disabled = false;
+    say('Не получилось удалить. Попробуйте ещё раз.', 'error');
+  }
+}
 let newest = 0;
 let oldest = 0;
 
@@ -127,6 +172,7 @@ function card(p) {
     cap.textContent = p.name;
     fig.appendChild(cap);
   }
+  markMine(p.id, fig);
   return fig;
 }
 
@@ -201,7 +247,7 @@ new IntersectionObserver(([en]) => {
   }
 }).observe($('photos'));
 
-firstLoad();
+firstLoad().then(loadMine);
 
 // ---------- Просмотр фото ----------
 const box = $('lightbox');

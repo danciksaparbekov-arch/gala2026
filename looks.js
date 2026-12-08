@@ -1,24 +1,12 @@
 // Конкурс «Лучший образ»: одно фото с устройства (можно удалить и загрузить другое),
 // один голос (можно сменить, пока голосование открыто), итоги — после команды админа.
-// Устройство узнаётся по случайному ключу в localStorage (без входа и без личных данных).
+// Устройство узнаётся по ключу из guest.js.
 import { API, LOOK_ERRORS } from './config.js?v=5';
 import { loadImage, render, toJpeg } from './frame.js?v=3';
+import { GUEST } from './guest.js?v=1';
 
 const $ = (id) => document.getElementById(id);
-const GUEST_KEY = 'galaGuest';
-const POLL_MS = 10000;
 
-function guestKey() {
-  let k = '';
-  try { k = localStorage.getItem(GUEST_KEY) || ''; } catch (e) {}
-  if (!/^[a-f0-9]{32}$/.test(k)) {
-    const b = crypto.getRandomValues(new Uint8Array(16));
-    k = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
-    try { localStorage.setItem(GUEST_KEY, k); } catch (e) {}
-  }
-  return k;
-}
-const GUEST = guestKey();
 
 const STATE_TEXT = {
   idle: 'Голосование откроется на празднике. Пока можно загрузить своё фото.',
