@@ -21,7 +21,7 @@ body.idle { cursor: none; }
 @keyframes drift { from { transform: scale(1.035); } to { transform: scale(1); } }
 .cap { margin: 0; min-height: 4vh; font-size: 3.6vh; font-style: italic; text-align: center; color: var(--cream); text-shadow: 0 2px 10px rgba(0, 0, 0, .7); }
 
-.empty { display: flex; flex-direction: column; align-items: center; gap: 1vh; margin-right: 12vw; font-size: 4vh; color: var(--cream); }
+.empty { display: flex; flex-direction: column; align-items: center; gap: 1vh; font-size: 4vh; color: var(--cream); }
 .empty .gala { margin: 0; font: 18vh 'Great Vibes', cursive; color: var(--gold); line-height: 1; }
 .empty p { margin: 0; }
 

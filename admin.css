@@ -53,3 +53,5 @@ body:not([data-level=owner]) [data-need=owner] { display: none !important; }
 .mod-row .n { flex: 1; overflow-wrap: anywhere; }
 .mod-row .m { font-size: 14px; color: var(--muted); }
 .mod-row.off .n { opacity: .45; text-decoration: line-through; }
+.screens .btn { flex: 1 1 30%; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; font: 600 13px Cinzel, serif; letter-spacing: .06em; text-decoration: none; color: var(--ink); background: var(--gold); text-align: center; }
+.screens .btn.ghost { color: var(--gold); background: transparent; border: 1px solid rgba(233, 199, 123, .6); }

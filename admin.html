@@ -8,8 +8,8 @@
 <meta name="referrer" content="no-referrer">
 <title>Модерация · фотостена</title>
 <link rel="stylesheet" href="fonts.css?v=3">
-<link rel="stylesheet" href="admin.css?v=6">
-<script type="module" src="admin.js?v=6"></script>
+<link rel="stylesheet" href="admin.css?v=7">
+<script type="module" src="admin.js?v=7"></script>
 </head>
 <body>
 <main>
@@ -24,6 +24,12 @@
   </form>
 
   <section id="panel" hidden>
+    <div class="box screens" data-need="host">
+      <div class="stage-now">Экраны — открыть на ноутбуке у проектора (клик по экрану — во весь экран)</div>
+      <a class="btn" id="lnkWall" target="_blank" rel="noopener">Фотостена</a>
+      <a class="btn" id="lnkStage" target="_blank" rel="noopener" hidden>Экран номера</a>
+      <a class="btn ghost" id="lnkDemo" target="_blank" rel="noopener" hidden>Демо номера</a>
+    </div>
     <div class="box stage" data-need="host">
       <div class="stage-now">Экран сцены: <b id="stageNow">—</b></div>
       <button type="button" data-stage="run">Старт</button>

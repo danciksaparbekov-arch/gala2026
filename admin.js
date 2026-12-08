@@ -73,6 +73,7 @@ async function load() {
     $('whoami').textContent = 'Вы: ' + me.name + ' · ' + (LEVEL_NAMES[level] || level);
     $('whoami').hidden = false;
     if (level === 'owner') loadMods();
+    showScreens(me.stage);
   }
   looks = ld.looks;
   voters = ld.voters;
@@ -344,6 +345,19 @@ $('optUploads').addEventListener('change', (e) => saveSettings({ uploads: e.targ
 $('optRoles').addEventListener('change', (e) => saveSettings({ roles: e.target.checked ? 'on' : 'off' }, e.target));
 $('optLooks').addEventListener('change', (e) => saveSettings({ looks: e.target.checked ? 'on' : 'off' }, e.target));
 $('optWishes').addEventListener('change', (e) => saveSettings({ wishes: e.target.checked ? 'on' : 'off' }, e.target));
+
+// ---------- Ссылки на экраны ----------
+// На korshop.kg страницы — .php, на GitHub Pages — .html. Адрес экрана номера приходит от API (только ведущему/владельцу).
+function showScreens(stagePath) {
+  const ext = location.pathname.endsWith('.php') ? '.php' : '.html';
+  $('lnkWall').href = new URL('wall' + ext, location.href).href;
+  if (stagePath && /^[a-z0-9-]+\/$/.test(stagePath)) {
+    $('lnkStage').href = new URL(stagePath + '?min=3', location.href).href;
+    $('lnkDemo').href = new URL(stagePath + '?demo=1', location.href).href;
+    $('lnkStage').hidden = false;
+    $('lnkDemo').hidden = false;
+  }
+}
 
 // ---------- Модераторы (только владелец) ----------
 async function loadMods() {
