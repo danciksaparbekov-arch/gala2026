@@ -389,6 +389,7 @@ for (const b of document.querySelectorAll('[data-stage]')) {
     try {
       stage = await (await api('/api/admin/stage', { state })).json();
       showStage();
+      if (state === 'glitch') say('Сбой отправлен — экран покажет его за 1–2 секунды.');
     } catch (e) {
       say('Команда не дошла — нажмите ещё раз.');
     } finally {
