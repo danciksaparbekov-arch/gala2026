@@ -5,8 +5,19 @@ import { API } from './config.js?v=3';
 const $ = (id) => document.getElementById(id);
 const KEY = 'galaAdminKey';
 let key = sessionStorage.getItem(KEY) || '';
+// Вход по личной ссылке …/admin.php#key=… — ключ сразу убираем из адресной строки
+const fromLink = location.hash.match(/^#key=([A-Za-z0-9]{16,200})$/);
+if (fromLink) {
+  key = fromLink[1];
+  sessionStorage.setItem(KEY, key);
+  history.replaceState(null, '', location.pathname + location.search);
+}
+let level = '';
+const LEVEL_NAMES = { owner: 'владелец', host: 'ведущий', mod: 'модератор' };
 let photos = [];
 let wishes = [];
+let looks = [];
+let voters = 0;
 let stage = { state: 'idle', t: 0 };
 let filter = null;
 let sig = '';
@@ -49,11 +60,26 @@ $('logout').addEventListener('click', () => {
 
 // ---------- Данные ----------
 async function load() {
-  const [data, wd, sd] = await Promise.all([
+  const [me, data, wd, sd, ld] = await Promise.all([
+    api('/api/admin/me').then((r) => r.json()),
     api('/api/admin/list').then((r) => r.json()),
     api('/api/admin/wishes').then((r) => r.json()),
-    fetch(API + '/api/stage', { cache: 'no-store' }).then((r) => r.json()).catch(() => stage)
+    fetch(API + '/api/stage', { cache: 'no-store' }).then((r) => r.json()).catch(() => stage),
+    api('/api/admin/looks').then((r) => r.json())
   ]);
+  if (me.level !== level) {
+    level = me.level;
+    document.body.dataset.level = level;
+    $('whoami').textContent = 'Вы: ' + me.name + ' · ' + (LEVEL_NAMES[level] || level);
+    $('whoami').hidden = false;
+    if (level === 'owner') loadMods();
+  }
+  looks = ld.looks;
+  voters = ld.voters;
+  showVote(data.settings.vote);
+  $('optRoles').checked = data.settings.roles === 'on';
+  $('optLooks').checked = data.settings.looks !== 'off';
+  $('nLooks').textContent = looks.filter((l) => l.status === 'live').length;
   photos = data.photos;
   wishes = wd.wishes;
   stage = sd;
@@ -68,7 +94,7 @@ async function load() {
   $('nLive').textContent = n.live;
   $('nHidden').textContent = n.hidden;
   if (!filter) filter = n.pending ? 'pending' : 'live';
-  const s = photos.map((p) => p.id + p.status).join() + wishes.map((w) => w.id + w.status).join() + filter;
+  const s = photos.map((p) => p.id + p.status).join() + wishes.map((w) => w.id + w.status).join() + looks.map((l) => l.id + l.status + l.votes).join() + filter;
   if (s !== sig) {
     sig = s;
     draw();
@@ -98,10 +124,10 @@ const io = new IntersectionObserver((entries) => {
 }, { rootMargin: '300px' });
 
 async function showImg(img) {
-  const id = img.dataset.id;
+  const id = img.dataset.path;
   if (!blobs.has(id)) {
     try {
-      const res = await api(`/api/admin/img/${id}`);
+      const res = await api(id);
       blobs.set(id, URL.createObjectURL(await res.blob()));
     } catch (e) {
       return;
@@ -125,6 +151,7 @@ function draw() {
   grid.textContent = '';
   grid.className = filter === 'wishes' ? 'wishes' : 'grid';
   if (filter === 'wishes') return drawWishes(grid);
+  if (filter === 'looks') return drawLooks(grid);
   const list = photos.filter((p) => p.status === filter);
   say(list.length ? '' : 'Здесь пусто.');
   for (const p of list) {
@@ -134,7 +161,7 @@ function draw() {
     pic.className = 'pic';
     const img = document.createElement('img');
     img.alt = p.name || 'Фото';
-    img.dataset.id = p.id;
+    img.dataset.path = `/api/admin/img/${p.id}`;
     pic.appendChild(img);
     const name = document.createElement('div');
     name.className = 'name';
@@ -191,6 +218,75 @@ function drawWishes(grid) {
   }
 }
 
+// ---------- Конкурс образов ----------
+function drawLooks(grid) {
+  say(looks.length ? 'Сверху — лидеры. Скрытые не участвуют в подсчёте.' : 'Фото на конкурсе пока нет.');
+  for (const l of looks) {
+    const item = document.createElement('div');
+    item.className = 'item' + (l.status === 'hidden' ? ' hidden' : '');
+    const pic = document.createElement('div');
+    pic.className = 'pic';
+    const img = document.createElement('img');
+    img.alt = l.name || 'Образ';
+    img.dataset.path = `/api/admin/look-img/${l.id}`;
+    pic.appendChild(img);
+    const name = document.createElement('div');
+    name.className = 'name';
+    name.textContent = l.name || '';
+    const votes = document.createElement('div');
+    votes.className = 'votes';
+    votes.textContent = '♥ ' + l.votes;
+    const acts = document.createElement('div');
+    acts.className = 'acts';
+    const b = document.createElement('button');
+    b.type = 'button';
+    const next = l.status === 'live' ? 'hidden' : 'live';
+    b.textContent = next === 'hidden' ? 'Скрыть' : 'Вернуть';
+    if (next === 'hidden') b.className = 'ghost';
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      try {
+        await api('/api/admin/look-status', { id: l.id, status: next });
+        await refresh();
+      } catch (e) {
+        say('Не получилось, попробуйте ещё раз.');
+        b.disabled = false;
+      }
+    });
+    acts.appendChild(b);
+    item.append(pic, name, votes, acts);
+    grid.appendChild(item);
+    io.observe(img);
+  }
+}
+
+const VOTE_NAMES = { idle: 'ещё не открыто', open: 'ИДЁТ голосование', closed: 'закрыто', shown: 'победитель на экране' };
+function showVote(state) {
+  $('voteNow').textContent = VOTE_NAMES[state] || state;
+  $('voteCount').textContent = voters;
+}
+const VOTE_ASK = {
+  closed: 'Закрыть голосование? Голосовать больше будет нельзя.',
+  shown: 'Показать победителя на экране и на сайте?',
+  idle: 'Вернуть конкурс в ожидание? Голоса сохранятся.'
+};
+for (const b of document.querySelectorAll('[data-vote]')) {
+  b.addEventListener('click', async () => {
+    const state = b.dataset.vote;
+    if (VOTE_ASK[state] && !confirm(VOTE_ASK[state])) return;
+    b.disabled = true;
+    try {
+      const r = await (await api('/api/admin/vote', { state })).json();
+      showVote(r.state);
+      refresh();
+    } catch (e) {
+      say('Команда не дошла — нажмите ещё раз.');
+    } finally {
+      b.disabled = false;
+    }
+  });
+}
+
 // ---------- Пульт экрана сцены ----------
 const STAGE_NAMES = { idle: 'ожидание', run: 'идёт «Deploying…»', final: 'финал' };
 function showStage() {
@@ -245,7 +341,81 @@ async function saveSettings(body, input) {
 }
 $('optManual').addEventListener('change', (e) => saveSettings({ mode: e.target.checked ? 'manual' : 'auto' }, e.target));
 $('optUploads').addEventListener('change', (e) => saveSettings({ uploads: e.target.checked ? 'on' : 'off' }, e.target));
+$('optRoles').addEventListener('change', (e) => saveSettings({ roles: e.target.checked ? 'on' : 'off' }, e.target));
+$('optLooks').addEventListener('change', (e) => saveSettings({ looks: e.target.checked ? 'on' : 'off' }, e.target));
 $('optWishes').addEventListener('change', (e) => saveSettings({ wishes: e.target.checked ? 'on' : 'off' }, e.target));
+
+// ---------- Модераторы (только владелец) ----------
+async function loadMods() {
+  try {
+    const d = await (await api('/api/admin/mods')).json();
+    const list = $('modList');
+    list.textContent = '';
+    for (const m of d.mods) {
+      const row = document.createElement('div');
+      row.className = 'mod-row' + (m.revoked ? ' off' : '');
+      const n = document.createElement('span');
+      n.className = 'n';
+      n.textContent = m.name;
+      const meta = document.createElement('span');
+      meta.className = 'm';
+      meta.textContent = (LEVEL_NAMES[m.level] || m.level) + (m.revoked ? ' · отозван' : '');
+      row.append(n, meta);
+      if (!m.revoked) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ghost';
+        b.textContent = 'Отозвать';
+        b.addEventListener('click', async () => {
+          if (!confirm('Отозвать доступ у «' + m.name + '»? Ссылка перестанет работать сразу.')) return;
+          b.disabled = true;
+          try {
+            await api('/api/admin/mods/revoke', { id: m.id });
+          } catch (e) {
+            say('Не получилось отозвать, попробуйте ещё раз.');
+          }
+          loadMods();
+        });
+        row.appendChild(b);
+      }
+      list.appendChild(row);
+    }
+  } catch (e) {
+    say('Не получилось загрузить список модераторов.');
+  }
+}
+
+$('modAdd').addEventListener('click', async () => {
+  const name = $('modName').value.trim();
+  if (!name) {
+    $('modName').focus();
+    return;
+  }
+  $('modAdd').disabled = true;
+  try {
+    const r = await (await api('/api/admin/mods', { name, level: $('modLevel').value })).json();
+    $('modLink').value = location.origin + location.pathname + '#key=' + r.key;
+    $('modLinkBox').hidden = false;
+    $('modName').value = '';
+    loadMods();
+  } catch (e) {
+    say('Не получилось создать ссылку.');
+  } finally {
+    $('modAdd').disabled = false;
+  }
+});
+
+$('modCopy').addEventListener('click', async () => {
+  const inp = $('modLink');
+  try {
+    await navigator.clipboard.writeText(inp.value);
+    $('modCopy').textContent = 'Скопировано ✔';
+  } catch (e) {
+    inp.select();
+    $('modCopy').textContent = 'Выделено — Ctrl+C';
+  }
+  setTimeout(() => { $('modCopy').textContent = 'Копировать'; }, 2500);
+});
 
 let timer = null;
 function start() {

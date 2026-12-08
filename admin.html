@@ -8,12 +8,13 @@
 <meta name="referrer" content="no-referrer">
 <title>Модерация · фотостена</title>
 <link rel="stylesheet" href="fonts.css?v=3">
-<link rel="stylesheet" href="admin.css?v=4">
-<script type="module" src="admin.js?v=4"></script>
+<link rel="stylesheet" href="admin.css?v=6">
+<script type="module" src="admin.js?v=6"></script>
 </head>
 <body>
 <main>
   <h1>Модерация фотостены</h1>
+  <p class="whoami" id="whoami" hidden></p>
 
   <form id="login" class="box" autocomplete="off">
     <label for="key">Ключ модератора</label>
@@ -23,23 +24,48 @@
   </form>
 
   <section id="panel" hidden>
-    <div class="box stage">
+    <div class="box stage" data-need="host">
       <div class="stage-now">Экран сцены: <b id="stageNow">—</b></div>
       <button type="button" data-stage="run">Старт</button>
       <button type="button" data-stage="final" class="final">Финал</button>
       <button type="button" data-stage="idle" class="ghost">Сброс</button>
     </div>
+    <div class="box stage vote" data-need="host">
+      <div class="stage-now">Конкурс образов: <b id="voteNow">—</b> · проголосовали: <b id="voteCount">0</b></div>
+      <button type="button" data-vote="open">Открыть голосование</button>
+      <button type="button" data-vote="closed" class="ghost">Закрыть</button>
+      <button type="button" data-vote="shown" class="final">Показать победителя</button>
+      <button type="button" data-vote="idle" class="ghost">Сброс</button>
+    </div>
     <div class="box settings">
-      <label class="sw"><input type="checkbox" id="optManual"> Сначала проверка (фото не идут на стену без одобрения)</label>
-      <label class="sw"><input type="checkbox" id="optUploads"> Приём фото открыт</label>
-      <label class="sw"><input type="checkbox" id="optWishes"> Приём фраз 2027 открыт</label>
+      <label class="sw" data-need="host"><input type="checkbox" id="optRoles"> Роли и пожелания открыты (на сайте)</label>
+      <label class="sw" data-need="host"><input type="checkbox" id="optLooks"> Приём фото на конкурс открыт</label>
+      <label class="sw" data-need="host"><input type="checkbox" id="optManual"> Сначала проверка (фото не идут на стену без одобрения)</label>
+      <label class="sw" data-need="host"><input type="checkbox" id="optUploads"> Приём фото открыт</label>
+      <label class="sw" data-need="host"><input type="checkbox" id="optWishes"> Приём фраз 2027 открыт</label>
       <button type="button" id="logout" class="ghost">Выйти</button>
+    </div>
+    <div class="box mods" data-need="owner">
+      <div class="stage-now">Модераторы — личные ссылки</div>
+      <input id="modName" type="text" maxlength="40" placeholder="Имя, например: Айгерим, HR" autocomplete="off">
+      <select id="modLevel" aria-label="Уровень прав">
+        <option value="mod">Модератор — только скрывать</option>
+        <option value="host">Ведущий — + конкурс, тумблеры, сцена</option>
+      </select>
+      <button type="button" id="modAdd">Создать ссылку</button>
+      <div class="mod-link" id="modLinkBox" hidden>
+        <p>Ссылка показывается один раз — скопируйте и отправьте лично этому человеку:</p>
+        <input id="modLink" type="text" readonly aria-label="Ссылка модератора">
+        <button type="button" id="modCopy">Копировать</button>
+      </div>
+      <div class="mod-list" id="modList"></div>
     </div>
     <div class="tabs" role="tablist">
       <button type="button" data-f="pending" role="tab">На проверке <b id="nPending">0</b></button>
       <button type="button" data-f="live" role="tab">На стене <b id="nLive">0</b></button>
       <button type="button" data-f="hidden" role="tab">Скрытые <b id="nHidden">0</b></button>
       <button type="button" data-f="wishes" role="tab">Фразы 2027 <b id="nWishes">0</b></button>
+      <button type="button" data-f="looks" role="tab">Образы <b id="nLooks">0</b></button>
     </div>
     <p class="msg" id="msg" role="status"></p>
     <div class="grid" id="grid"></div>

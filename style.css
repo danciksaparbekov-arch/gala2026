@@ -211,6 +211,32 @@ h1 { margin: 6px 0 0; display: flex; flex-direction: column; align-items: center
 /* ---------- Чего ждёшь от 2027 ---------- */
 .wish-form { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 
+/* ---------- Лучший образ ---------- */
+a.prize { text-decoration: none; }
+a.prize:hover { filter: brightness(1.15); }
+#looks .panel { max-width: 920px; }
+.vote-state { margin: 0; padding: 10px 16px; max-width: 520px; font-size: 19px; line-height: 1.35; border: 1px solid rgba(233, 199, 123, .35); }
+.vote-state:empty { display: none; }
+.vote-state[data-s="open"] { color: var(--ink); background: linear-gradient(90deg, #C9973F, #F3D48C 50%, #C9973F); border: 0; font-weight: 600; }
+.my-look { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.my-look img { max-width: 220px; max-height: 300px; border: 1px solid rgba(233, 199, 123, .5); }
+.my-look .note { margin: 0; color: var(--muted); font-size: 17px; }
+.my-look .note:empty { display: none; }
+.looks { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.looks:empty { display: none; }
+.look { margin: 0; display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 1px solid rgba(233, 199, 123, .3); background: rgba(7, 10, 22, .5); animation: fadein .6s ease; }
+.look img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.look figcaption { min-height: 1.2em; font-size: 17px; overflow-wrap: anywhere; }
+.look .vote { min-height: 40px; padding: 0 10px; font: 600 12px Cinzel, serif; letter-spacing: .08em; color: var(--gold); background: transparent; border: 1px solid rgba(233, 199, 123, .6); cursor: pointer; }
+.look .vote[aria-pressed="true"] { color: var(--ink); background: linear-gradient(90deg, #C9973F, #F3D48C 50%, #C9973F); border-color: transparent; }
+.look .vote:disabled { opacity: .5; cursor: default; }
+.look .mine { margin: 0; min-height: 40px; display: grid; place-items: center; font-size: 15px; color: var(--muted); }
+.winners { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.winner { margin: 0; width: min(280px, 80vw); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; border: 1px solid var(--gold); box-shadow: 0 0 30px rgba(243, 212, 140, .3); animation: pop .8s ease; }
+.winner img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.winner .crown-label { font: 600 12px Cinzel, serif; letter-spacing: .2em; color: var(--gold); }
+.winner figcaption { font: 34px 'Great Vibes', cursive; color: #F7E7BE; }
+
 /* ---------- Фотостена ---------- */
 #photos .panel { max-width: 920px; }
 .lead { margin: 0; max-width: 440px; font-size: 20px; line-height: 1.35; color: #F4E6C8; }

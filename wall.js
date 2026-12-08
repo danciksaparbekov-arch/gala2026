@@ -154,3 +154,62 @@ keepAwake();
   setInterval(pollNew, POLL_MS);
   setInterval(syncAll, SYNC_MS);
 })();
+
+// ---------- Конкурс образов: баннер голосования и объявление победителя ----------
+const REVEAL_MS = 75000; // сколько держится объявление после «Показать победителя»
+const banner = document.getElementById('voteBanner');
+const reveal = document.getElementById('reveal');
+let revealKey = '';
+let revealTimer = null;
+
+function hideReveal() {
+  reveal.hidden = true;
+  revealKey = '';
+}
+
+async function pollVote() {
+  let d;
+  try {
+    const res = await fetch(`${API}/api/looks`, { cache: 'no-store' });
+    if (!res.ok) return;
+    d = await res.json();
+  } catch (e) {
+    return;
+  }
+  const voting = d.vote === 'open';
+  banner.hidden = !voting;
+  document.getElementById('qrImg').src = voting ? 'wall-qr-looks.png?v=1' : 'wall-qr.png?v=3';
+  document.getElementById('qrCap').textContent = voting ? 'Голосуй за образ' : 'Добавь своё фото';
+
+  const left = REVEAL_MS - (d.now - d.vote_t);
+  if (d.vote === 'shown' && d.winners.length && left > 0) {
+    const key = d.vote_t + ':' + d.winners.map((w) => w.id).join();
+    if (key === revealKey) return;
+    revealKey = key;
+    const box = document.getElementById('revealWin');
+    box.textContent = '';
+    for (const w of d.winners) {
+      const fig = document.createElement('figure');
+      const crown = document.createElement('span');
+      crown.className = 'crown';
+      crown.textContent = '👑 ЛУЧШИЙ ОБРАЗ';
+      const img = document.createElement('img');
+      img.src = `${API}/api/look-img/${w.id}`;
+      img.alt = w.name ? `Победитель: ${w.name}` : 'Победитель';
+      const cap = document.createElement('figcaption');
+      cap.textContent = w.name || '';
+      fig.append(crown, img, cap);
+      box.appendChild(fig);
+    }
+    // перезапуск анимаций
+    reveal.hidden = true;
+    void reveal.offsetWidth;
+    reveal.hidden = false;
+    clearTimeout(revealTimer);
+    revealTimer = setTimeout(hideReveal, left);
+  } else if (!reveal.hidden && d.vote !== 'shown') {
+    hideReveal();
+  }
+}
+pollVote();
+setInterval(pollVote, 4000);

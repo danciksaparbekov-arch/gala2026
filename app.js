@@ -1,6 +1,7 @@
 // SHINTREE Gala — первый экран: хрустальные подвески люстры на Three.js
 import * as THREE from './vendor/three.module.min.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import { API } from './config.js?v=5';
 
 // ---------- Роль и пожелание на 2027 год ----------
 // Роль — звание (выпадает один раз и сохраняется на телефоне), пожелание — из отдельного списка
@@ -72,7 +73,32 @@ function loadFate() {
 }
 let fate = loadFate();
 
+// Роли открываются тумблером в модерации: сайт рассылаем заранее, а роли — сюрприз на празднике.
+// Нет связи с API — роли сами откроются с начала праздника (27.12.2026, 17:00 по Бишкеку = 11:00 UTC).
+const PARTY_START = Date.UTC(2026, 11, 27, 11, 0);
+let rolesOpen = false;
+function setGate(open) {
+  if (open === rolesOpen) return;
+  rolesOpen = open;
+  if (open && fate) showPlaque();
+  if (!open) {
+    // выключили обратно (например, после репетиции) — прячем плашку
+    $('myRole').hidden = true;
+    document.body.classList.remove('has-role');
+  }
+  dispatchEvent(new Event('resize'));
+}
+function checkGate() {
+  fetch(API + '/api/config', { cache: 'no-store' })
+    .then((r) => r.json())
+    .then((c) => setGate(c.roles === 'on'))
+    .catch(() => setGate(Date.now() >= PARTY_START));
+}
+checkGate();
+setInterval(checkGate, 30000);
+
 function showPlaque() {
+  if (!rolesOpen) return;
   $('myRoleName').textContent = fate.role;
   $('myRole').hidden = false;
   document.body.classList.add('has-role');
@@ -80,6 +106,16 @@ function showPlaque() {
 if (fate) showPlaque();
 
 function showRole() {
+  // До включения — только тизер, роль не тянем
+  const locked = !rolesOpen;
+  $('cardDivider').hidden = locked;
+  $('wishEyebrow').hidden = locked;
+  if (locked) {
+    $('roleTitle').textContent = 'Скоро…';
+    $('roleDesc').textContent = 'Свою роль и пожелание на 2027 узнаешь на празднике 27 декабря ✨';
+    openCard();
+    return;
+  }
   if (!fate) {
     fate = { role: pick(ROLES), wish: pick(WISHES) };
     try {
@@ -93,6 +129,9 @@ function showRole() {
   }
   $('roleTitle').textContent = fate.role;
   $('roleDesc').textContent = fate.wish;
+  openCard();
+}
+function openCard() {
   if (card.hidden) {
     lastFocus = document.activeElement;
     card.hidden = false;

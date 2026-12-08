@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Фотостена · SHINTREE Gala</title>
 <link rel="stylesheet" href="fonts.css?v=3">
-<link rel="stylesheet" href="wall.css?v=3">
-<script type="module" src="wall.js?v=3"></script>
+<link rel="stylesheet" href="wall.css?v=4">
+<script type="module" src="wall.js?v=4"></script>
 </head>
 <body>
 <div class="stage" id="stage">
@@ -21,13 +21,18 @@
 </div>
 <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <aside class="qr">
-  <img src="wall-qr.png?v=3" alt="QR-код для загрузки фото">
-  <p>Добавь своё фото</p>
+  <img id="qrImg" src="wall-qr.png?v=3" alt="QR-код для загрузки фото">
+  <p id="qrCap">Добавь своё фото</p>
 </aside>
 <header class="brand">
   <span class="b1">SHINTREE</span>
   <span class="b2">Gala</span>
 </header>
+<div class="vote-banner" id="voteBanner" hidden>Голосование за лучший образ открыто!<span>Сканируй QR и выбери самый яркий образ вечера</span></div>
+<div class="reveal" id="reveal" hidden>
+  <p class="r-pre">И лучший образ вечера…</p>
+  <div class="r-win" id="revealWin"></div>
+</div>
 <p class="tip" id="tip">Нажмите, чтобы развернуть на весь экран</p>
 </body>
 </html>
