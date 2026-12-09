@@ -5,7 +5,11 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: radial-gradient(90% 80% at 50% 40%, #18204A, var(--navy) 55%, var(--ink)); color: var(--cream); font-family: 'Cormorant Garamond', serif; }
 body.idle { cursor: none; }
 
-.stage { position: fixed; inset: 0; display: grid; place-items: center; }
+/* Праздничные слои (wall-fx.js): снег/боке/искры — за фото, лампочки по рамке — поверх */
+#fxBack, #fxFront { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+#fxBack { z-index: 0; }
+#fxFront { z-index: 2; }
+.stage { position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; }
 .slide {
   position: absolute; inset: 12vh 19vw 8vh 7vw;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vh;
@@ -22,30 +26,37 @@ body.idle { cursor: none; }
 .cap { margin: 0; min-height: 4vh; font-size: 3.6vh; font-style: italic; text-align: center; color: var(--cream); text-shadow: 0 2px 10px rgba(0, 0, 0, .7); }
 
 .empty { display: flex; flex-direction: column; align-items: center; gap: 1vh; font-size: 4vh; color: var(--cream); }
-.empty .gala { margin: 0; font: 18vh 'Great Vibes', cursive; color: var(--gold); line-height: 1; }
+.empty .gala {
+  /* переливающееся золото; padding — запас под росчерки (заливка рисуется только внутри блока), margin его компенсирует */
+  margin: -.2em -.35em; padding: .2em .35em; font: 18vh 'Great Vibes', cursive; line-height: 1; color: var(--gold);
+  background: linear-gradient(100deg, #B8873A 0%, #F3D48C 22%, #FFF3D0 32%, #E9C77B 42%, #B8873A 60%, #F5DC9A 80%, #C9973F 100%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: sheen 7s ease-in-out infinite; filter: drop-shadow(0 0 2.5vh rgba(243, 212, 140, .35));
+}
+@keyframes sheen { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
 .empty p { margin: 0; }
 
 /* Рамка ар-деко по краю экрана */
-.frame { position: fixed; inset: 2vh; border: 1px solid rgba(233, 199, 123, .55); outline: 1px solid rgba(233, 199, 123, .22); outline-offset: -1vh; pointer-events: none; }
+.frame { position: fixed; z-index: 2; inset: 2vh; border: 1px solid rgba(233, 199, 123, .55); outline: 1px solid rgba(233, 199, 123, .22); outline-offset: -1vh; pointer-events: none; }
 .frame i { position: absolute; width: 1.6vh; height: 1.6vh; background: var(--gold); rotate: 45deg; }
 .frame i:nth-child(1) { left: -.8vh; top: -.8vh; }
 .frame i:nth-child(2) { right: -.8vh; top: -.8vh; }
 .frame i:nth-child(3) { left: -.8vh; bottom: -.8vh; }
 .frame i:nth-child(4) { right: -.8vh; bottom: -.8vh; }
 
-.brand { position: fixed; left: 5vh; top: 4.5vh; display: flex; align-items: baseline; gap: 1.2vh; color: var(--gold); }
+.brand { position: fixed; z-index: 2; left: 5vh; top: 4.5vh; display: flex; align-items: baseline; gap: 1.2vh; color: var(--gold); }
 .b1 { font: 500 2.2vh Cinzel, serif; letter-spacing: .3em; }
 .b2 { font: 5vh 'Great Vibes', cursive; }
 
 .qr {
-  position: fixed; right: 4.5vh; bottom: 5vh; width: min(15vw, 26vh);
+  position: fixed; z-index: 2; right: 4.5vh; bottom: 5vh; width: min(15vw, 26vh);
   display: flex; flex-direction: column; align-items: center; gap: 1.2vh;
   padding: 1.6vh; background: rgba(7, 10, 22, .55); border: 1px solid rgba(233, 199, 123, .55);
 }
 .qr img { display: block; width: 100%; height: auto; }
 .qr p { margin: 0; font: 600 1.7vh Cinzel, serif; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); text-align: center; }
 
-.tip { position: fixed; left: 50%; bottom: 2.6vh; translate: -50% 0; margin: 0; font-size: 2vh; color: rgba(244, 230, 200, .6); transition: opacity .6s; }
+.tip { position: fixed; z-index: 2; left: 50%; bottom: 2.6vh; translate: -50% 0; margin: 0; font-size: 2vh; color: rgba(244, 230, 200, .6); transition: opacity .6s; }
 .tip.off { opacity: 0; }
 
 /* Конкурс образов: баннер голосования и объявление победителя */
@@ -72,4 +83,4 @@ body.idle { cursor: none; }
 .r-win img { max-height: 62vh; max-width: 40vw; border: 3px solid var(--gold); box-shadow: 0 0 8vh rgba(243, 212, 140, .5), 0 3vh 8vh rgba(0, 0, 0, .6); }
 .r-win figcaption { font: 7vh 'Great Vibes', cursive; color: #F7E7BE; text-shadow: 0 0 3vh rgba(243, 212, 140, .4); }
 
-@media (prefers-reduced-motion: reduce) { .slide.on img { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .slide.on img, .empty .gala { animation: none; } }
